@@ -24,3 +24,7 @@
   .home-hero { grid-template-columns: 1fr; gap: var(--sk-space-4); }
   .home-avatar { width: min(65vw, 15rem); }
 }
+
+.access-card { max-width: 36rem; margin: var(--sk-space-8) auto; }
+.access-card h1 { margin-block: var(--sk-space-4); }
+.access-card .sk-button { margin: var(--sk-space-1) 0; }
