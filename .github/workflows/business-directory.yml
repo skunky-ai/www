@@ -1,10 +1,15 @@
 name: Collect and publish the private business directory
 on:
+  pull_request:
+    paths:
+      - 'directory/**'
+      - 'scripts/collect-business-contacts.py'
+      - '.github/workflows/business-directory.yml'
   push:
     branches: [main]
     paths:
       - 'directory/**'
-      - 'scripts/collect-directory.mjs'
+      - 'scripts/collect-business-contacts.py'
       - 'skunky/tokens.css'
       - 'skunky/components.css'
       - 'skunky/skunkie-motion-still-v3.webp'
@@ -20,30 +25,58 @@ concurrency:
 jobs:
   directory:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '22'
+          python-version: '3.11'
+      - name: Test directory collection and storage
+        run: |
+          python -m pip install -r directory/api/requirements.txt duckdb==1.5.4 phonenumbers==9.0.29
+          python -m unittest discover -s directory/tests -p check_business_directory.py
+          node --check directory/workspace/search.js
+      - name: Check Dataverse configuration
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SKUNKY_DATAVERSE_URL: ${{ vars.SKUNKY_DATAVERSE_URL }}
+          SKUNKY_DATAVERSE_TENANT: ${{ vars.SKUNKY_DATAVERSE_TENANT }}
+          SKUNKY_DATAVERSE_CLIENT: ${{ vars.SKUNKY_DATAVERSE_CLIENT }}
+          SKUNKY_DATAVERSE_SECRET: ${{ secrets.SKUNKY_DATAVERSE_SECRET }}
+        run: |
+          : "${SKUNKY_DATAVERSE_URL:?Set the Dataverse environment URL}"
+          : "${SKUNKY_DATAVERSE_TENANT:?Set the Dataverse tenant}"
+          : "${SKUNKY_DATAVERSE_CLIENT:?Set the Skunky application client ID}"
+          : "${SKUNKY_DATAVERSE_SECRET:?Set the Skunky application credential}"
+          python directory/api/run_collection.py --check
       - name: Build the directory
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           set -eu
-          mkdir -p _directory/shared _directory/workspace
+          mkdir -p _directory/shared _directory/workspace _directory_api
           cp -r directory/sign-in _directory/
           cp directory/sign-in/index.html _directory/index.html
           cp directory/staticwebapp.config.json _directory/
-          cp directory/workspace/* directory/gleif.mjs _directory/workspace/
+          cp directory/workspace/* _directory/workspace/
           cp skunky/tokens.css skunky/components.css directory/workspace.css _directory/shared/
           cp skunky/skunkie-motion-still-v3.webp _directory/shared/avatar.webp
-          node --test tests/business-directory.test.mjs
-          node scripts/collect-directory.mjs _directory/workspace/companies.json
+          cp directory/api/{function_app.py,directory_store.py,host.json,requirements.txt} _directory_api/
+          python scripts/collect-business-contacts.py _directory_api/contacts.json.gz
       - name: Deploy collected directory
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1
         with:
           action: upload
           app_location: _directory
+          api_location: _directory_api
           output_location: ''
           skip_app_build: true
-          skip_api_build: true
           azure_static_web_apps_api_token: ${{ secrets.SKUNKY_DIRECTORY_DEPLOY_TOKEN }}
+      - name: Run queued and recurring Dataverse searches
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SKUNKY_DATAVERSE_URL: ${{ vars.SKUNKY_DATAVERSE_URL }}
+          SKUNKY_DATAVERSE_TENANT: ${{ vars.SKUNKY_DATAVERSE_TENANT }}
+          SKUNKY_DATAVERSE_CLIENT: ${{ vars.SKUNKY_DATAVERSE_CLIENT }}
+          SKUNKY_DATAVERSE_SECRET: ${{ secrets.SKUNKY_DATAVERSE_SECRET }}
+        run: python directory/api/run_collection.py _directory_api/contacts.json.gz

@@ -8,6 +8,12 @@ Current status: the separately built `frontend/` Next.js console and sibling `ap
 
 The legacy `backend/` FastAPI/Celery/Redis/PostgreSQL stack is preserved for a controlled transition, not silently replaced. Cloud deployment choice remains undecided.
 
+## South African business contact directory
+
+The Microsoft-authenticated directory returns a business name, published email, South African mobile number and address for every match. Overture Places provides the source records. A one-time search accepts up to 500 results. A continuous search accepts up to 50,000 results and runs from the daily directory workflow when a new source release is available. Searches and the complete results of each successful release are saved in the dedicated Dataverse tables, with the source identifier and release available for export. [Overture data attribution](https://docs.overturemaps.org/attribution/#places)
+
+The Dataverse application user needs Create, Read and Write privileges on Skunky Search and Skunky Result. Configure `SKUNKY_DATAVERSE_URL`, `SKUNKY_DATAVERSE_TENANT`, `SKUNKY_DATAVERSE_CLIENT` and `SKUNKY_DATAVERSE_SECRET` in the Azure Static Web Apps API settings. Set the same names in GitHub Actions, using a GitHub secret for the credential and repository variables for the other values. The directory API requires the `skunky-operator` role in Static Web Apps.
+
 ---
 
 # SkunkScrape
