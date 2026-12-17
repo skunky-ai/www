@@ -1,137 +1,164 @@
-import {collect, matches, parseQuery} from "./gleif.mjs";
-
 const $ = id => document.getElementById(id);
+const api = "/api/directory/searches";
 const pageSize = 20;
-let records = [], page = 0, active, watch, storageKey;
-let checking = false;
+let current = null;
+let offset = 0;
+let retry = null;
+let busy = false;
 
-function read(storage, key) {
-  try { return JSON.parse(storage.getItem(key)); } catch { return null; }
-}
-function valid(draft) {
-  return draft && typeof draft.query === "string" && draft.query.trim().length > 0 &&
-    draft.query.length <= 100 && ["once", "continuous"].includes(draft.mode);
-}
-function clearWatch() {
-  watch = null;
-  try { localStorage.removeItem(storageKey); } catch { /* storage may be unavailable */ }
-  $("stop").hidden = true;
-}
-function draw() {
-  const rows = $("rows");
-  rows.replaceChildren();
-  for (const record of records.slice(page * pageSize, (page + 1) * pageSize)) {
-    const row = rows.insertRow();
-    const link = document.createElement("a");
-    link.href = "https://search.gleif.org/#/record/" + encodeURIComponent(record.lei);
-    link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = record.name;
-    row.insertCell().append(link);
-    row.insertCell().textContent = [record.city, record.province].filter(Boolean).join(", ");
-    row.insertCell().textContent = record.registration || "Unavailable";
+async function request(path = "", method = "GET", payload) {
+  const response = await fetch(api + path, {
+    method, cache: "no-store",
+    ...(payload === undefined ? {} : {headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)}),
+  });
+  if (response.status === 403) throw new Error("This Microsoft account needs Skunky operator access.");
+  if (response.status === 401) throw new Error("Your session has expired. Sign in again to search.");
+  if (!response.headers.get("Content-Type")?.includes("application/json")) {
+    throw new Error("The search service is unavailable. Please try again.");
   }
-  $("results").hidden = !records.length;
-  $("page").textContent = "Page " + (page + 1) + " of " + Math.ceil(records.length / pageSize);
-  $("prev").disabled = page === 0;
-  $("next").disabled = (page + 1) * pageSize >= records.length;
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "The search could not be loaded.");
+  return result;
 }
 
-async function snapshot(terms, limit, signal) {
-  const response = await fetch("/workspace/companies.json", {signal, cache:"no-store"});
-  if (response.status === 401 || response.status === 403) {
-    location.replace("/sign-in/"); throw new Error("Sign in again.");
-  }
-  if (!response.ok) throw new Error("The saved directory could not be loaded.");
-  const data = await response.json();
-  if (data.version !== 1 || !Array.isArray(data.records)) throw new Error("Invalid directory.");
-  return {rows:data.records.filter(row => matches(row,terms)).slice(0,limit),
-    label:"Directory collected " + new Date(data.collectedAt).toLocaleString("en-ZA")};
-}
-
-async function run(draft, refresh = false) {
-  let options;
-  try { options = parseQuery(draft.query); } catch (e) { $("status").textContent = e.message; return; }
-  active?.abort();
-  const controller = new AbortController();
-  active = controller;
-  if (!refresh) {
-    clearWatch();
-    records = []; page = 0; draw();
-  }
-  if (draft.mode === "continuous") {
-    watch = draft;
-    try { localStorage.setItem(storageKey, JSON.stringify(draft)); } catch { /* active for this tab */ }
-    $("stop").hidden = false;
-  }
-  $("status").textContent = "Searching South African businesses…";
-  try {
-    let rows, label;
-    if (draft.mode === "once") {
-      try {
-        rows = await collect({...options, signal: controller.signal});
-        label = "Live GLEIF search";
-      } catch (e) {
-        if (controller.signal.aborted) return;
-        const cached = await snapshot(options.terms, options.limit, controller.signal);
-        rows = cached.rows; label = "Live source unavailable. " + cached.label;
-      }
-    } else {
-      const cached = await snapshot(options.terms, options.limit, controller.signal);
-      rows = cached.rows; label = cached.label;
+function draw(search, start) {
+  current = search;
+  offset = start;
+  const body = $("rows");
+  body.replaceChildren();
+  for (const result of search.rows) {
+    const row = body.insertRow();
+    for (const value of [result.name, result.email, result.mobile, result.address]) {
+      row.insertCell().textContent = value;
     }
-    if (active !== controller) return;
-    records = rows; page = refresh ? Math.min(page, Math.max(0,Math.ceil(rows.length/pageSize)-1)) : 0; draw();
-    $("status").textContent = label + " · " + rows.length + " distinct businesses returned (requested " + options.limit + ").";
-  } catch {
-    if (active === controller && !controller.signal.aborted) $("status").textContent = "Search unavailable. Please try again.";
-  } finally { if (active === controller) active = null; }
-}
-
-$("search").addEventListener("submit", e => {
-  e.preventDefault();
-  if (storageKey) run({query:$("query").value.trim(), mode:new FormData(e.currentTarget).get("mode")});
-});
-$("stop").onclick = () => {
-  active?.abort(); active = null; clearWatch();
-  document.querySelector("input[value=once]").checked = true;
-  $("status").textContent = "Continuous search stopped.";
-};
-$("prev").onclick = () => { page--; draw(); };
-$("next").onclick = () => { page++; draw(); };
-$("download").onclick = () => {
-  const escape = value => {
-    let text = String(value ?? "");
-    if (/^[\s]*[=+@-]|^[\t\r\n]/.test(text)) text = "'" + text;
-    return '"' + text.replaceAll('"','""') + '"';
-  };
-  const lines = [["Business","City","Province","Registration number","LEI","Source URL"],
-    ...records.map(r=>[r.name,r.city,r.province,r.registration,r.lei,"https://search.gleif.org/#/record/"+r.lei])];
-  const url = URL.createObjectURL(new Blob(["\uFEFF"+lines.map(row=>row.map(escape).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
-  const a=document.createElement("a"); a.href=url; a.download="skunky-sa-businesses.csv"; a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-
-async function refresh() {
-  if (watch && !active && !checking && !document.hidden) {
-    checking = true;
-    try { await run(watch,true); } finally { checking = false; }
+  }
+  $("results").hidden = search.count === 0;
+  $("stop").hidden = search.mode !== "continuous" || !search.enabled;
+  $("prev").disabled = offset === 0;
+  $("next").disabled = offset + pageSize >= search.count;
+  $("page").textContent = `Page ${Math.floor(offset / pageSize) + 1} of ${Math.ceil(search.count / pageSize)}`;
+  if (search.status === "queued") {
+    $("status").textContent = search.mode === "continuous" && !search.enabled
+      ? "Continuous collection stopped."
+      : "Search saved in Dataverse. Results will appear after the collector completes.";
+  } else {
+    const paused = search.mode === "continuous" && !search.enabled ? " · Collection stopped" : "";
+    $("status").textContent = `${search.count.toLocaleString()} of ${search.limit.toLocaleString()} requested results saved in Dataverse · Source release ${search.release}${paused}`;
   }
 }
-try {
-  const response = await fetch("/.auth/me", {cache:"no-store"});
-  const principal = (await response.json()).clientPrincipal;
-  if (!principal?.userId) location.replace("/sign-in/");
-  else {
-    storageKey = "skunky-directory-watch:" + principal.userId;
+
+function remember(search) {
+  const history = $("history");
+  let item = Array.from(history.options).find(option => option.value === search.id);
+  if (!item) {
+    item = document.createElement("option");
+    item.value = search.id;
+    history.append(item);
+  }
+  item.textContent = `${search.query} · ${search.mode === "continuous" ? "Continuous" : "One-time"}`;
+}
+
+async function load(id, start = 0) {
+  let search = await request(`/${encodeURIComponent(id)}?after=${start}`);
+  if (start && current?.release !== search.release) {
+    start = 0;
+    search = await request(`/${encodeURIComponent(id)}`);
+  }
+  remember(search);
+  $("history").value = search.id;
+  draw(search, start);
+}
+
+async function act(action) {
+  if (busy) return;
+  busy = true;
+  $("submit").disabled = true;
+  $("history").disabled = true;
+  try { await action(); }
+  catch (error) { $("status").textContent = error.message; }
+  finally {
+    busy = false;
     $("submit").disabled = false;
-    const pending = read(sessionStorage,"skunky-pending-search");
-    const draft = valid(pending) ? pending : read(localStorage,storageKey);
-    sessionStorage.removeItem("skunky-pending-search");
-    if (valid(draft)) {
-      $("query").value = draft.query;
-      document.querySelector('input[value="' + draft.mode + '"]').checked = true;
-      await run(draft);
-    }
-    setInterval(refresh, 15 * 60 * 1000);
-    document.addEventListener("visibilitychange", refresh);
+    $("history").disabled = false;
   }
-} catch { $("status").textContent = "Could not verify your session. Reload to try again."; }
+}
+
+async function submit(query, mode) {
+  if (retry?.query !== query || retry?.mode !== mode) retry = {id: crypto.randomUUID(), query, mode};
+  $("status").textContent = "Saving the search in Dataverse…";
+  const search = await request("", "POST", retry);
+  retry = null;
+  await load(search.id);
+}
+
+$("search").addEventListener("submit", event => {
+  event.preventDefault();
+  const query = $("query").value.trim();
+  const mode = new FormData(event.currentTarget).get("mode");
+  act(() => submit(query, mode));
+});
+$("history").onchange = () => {
+  if ($("history").value) act(() => load($("history").value));
+};
+$("prev").onclick = () => act(() => load(current.id, Math.max(0, offset - pageSize)));
+$("next").onclick = () => act(() => load(current.id, offset + pageSize));
+$("stop").onclick = () => act(async () => {
+  await request(`/${encodeURIComponent(current.id)}`, "PATCH", {enabled: false});
+  await load(current.id, offset);
+});
+
+function csvCell(value) {
+  let content = String(value ?? "");
+  if (/^\s*[=+@-]|^[\t\r\n]/.test(content)) content = "'" + content;
+  return '"' + content.replaceAll('"', '""') + '"';
+}
+
+$("download").onclick = () => act(async () => {
+  const {id, release, count, source, attribution} = current;
+  const columns = ["Business name", "Email", "Mobile number", "Address", "Overture place ID", "Source release", "Source", "Attribution and licences"];
+  const lines = [columns.map(csvCell).join(",")];
+  let after = 0;
+  while (after < count) {
+    $("status").textContent = `Preparing CSV · ${after.toLocaleString()} of ${count.toLocaleString()} records`;
+    const page = await request(`/${encodeURIComponent(id)}?after=${after}&limit=1000&release=${encodeURIComponent(release)}`);
+    if (!page.rows.length) throw new Error("The CSV could not be completed. Please retry.");
+    for (const row of page.rows) {
+      lines.push([row.name, row.email, row.mobile, row.address, row.sourceId, release, source, attribution].map(csvCell).join(","));
+    }
+    after = page.rows.at(-1).rank;
+  }
+  const blob = new Blob(["\uFEFF", lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `skunky-businesses-${id.slice(0, 8)}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("status").textContent = `CSV downloaded with ${count.toLocaleString()} saved records.`;
+});
+
+try {
+  const {searches} = await request();
+  for (const search of searches) remember(search);
+  $("submit").disabled = false;
+  $("history").disabled = false;
+  let pending;
+  try {
+    pending = JSON.parse(sessionStorage.getItem("skunky-pending-search"));
+    sessionStorage.removeItem("skunky-pending-search");
+  } catch { /* Search can continue without browser storage. */ }
+  if (typeof pending?.query === "string" && ["once", "continuous"].includes(pending.mode)) {
+    $("query").value = pending.query;
+    document.querySelector(`input[value="${pending.mode}"]`).checked = true;
+    await act(() => submit(pending.query, pending.mode));
+  } else if (searches.length) {
+    await act(() => load(searches[0].id));
+  }
+  setInterval(() => {
+    if (current && !document.hidden && (current.status === "queued" || current.mode === "continuous" && current.enabled)) {
+      act(() => load(current.id, offset));
+    }
+  }, 60_000);
+} catch (error) {
+  $("status").textContent = error.message;
+}
