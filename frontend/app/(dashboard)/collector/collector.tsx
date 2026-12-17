@@ -56,7 +56,7 @@ class RequestError extends Error {
 async function request<T>(path: string, init?: RequestInit, token?: string): Promise<T> {
   const headers = new Headers(init?.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(`${apiBase}${path}`, { ...init, headers, cache: "no-store" });
+  const response = await fetch(`${apiBase}${path}`, { ...init, headers, cache: "no-store", redirect: "error" });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const detail = typeof body?.detail === "string" ? body.detail : body?.detail?.[0]?.msg;
@@ -130,9 +130,11 @@ function SignIn({ onSignIn }: { onSignIn: (session: Session) => void }) {
   );
 }
 
-function Workspace({ session, onSignOut }: { session: Session; onSignOut: (expired?: boolean) => void }) {
+type SearchDraft = { query: string; mode: Mode };
+
+function Workspace({ session, draft, onSignOut }: { session: Session; draft: SearchDraft; onSignOut: (expired?: boolean) => void }) {
   const token = session.access_token;
-  const [mode, setMode] = useState<Mode>("once");
+  const [mode, setMode] = useState<Mode>(draft.mode);
   const [page, setPage] = useState<CollectionPage | null>(null);
   const [offset, setOffset] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -273,7 +275,7 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: (expir
           <label className="block text-sm font-medium" htmlFor="collector-query">Search keywords
             <span className="relative block">
               <Search size={17} className="pointer-events-none absolute left-3 top-[19px] text-cyan-300" aria-hidden="true" />
-              <input id="collector-query" className={`${inputStyle} pl-10`} name="query" required maxLength={100}
+              <input id="collector-query" className={`${inputStyle} pl-10`} name="query" defaultValue={draft.query} required maxLength={100}
                 placeholder="e.g. solar Cape Town" aria-describedby="collector-query-hint" />
             </span>
           </label>
@@ -396,6 +398,12 @@ function Workspace({ session, onSignOut }: { session: Session; onSignOut: (expir
 }
 
 export default function Collector() {
+  const [draft, setDraft] = useState<SearchDraft>({ query: "", mode: "once" });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    setDraft({ query: (params.get("query") || "").trim().slice(0, 100),
+      mode: params.get("mode") === "continuous" ? "continuous" : "once" });
+  }, []);
   const [session, setSession] = useState<Session | null>(null);
   const [expired, setExpired] = useState(false);
   const signOut = useCallback((timedOut = false) => {
@@ -419,7 +427,7 @@ export default function Collector() {
         {expired && <p role="status" className="text-sm text-amber-100">Your session has expired. Sign in again to manage collections.</p>}
         <SignIn onSignIn={value => { setExpired(false); setSession(value); }} />
       </>}
-      {session && <Workspace session={session} onSignOut={signOut} />}
+      {session && <Workspace draft={draft} session={session} onSignOut={signOut} />}
     </section>
   );
 }

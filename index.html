@@ -51,14 +51,14 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
         </button>
         <details class="header-dropdown"><summary>Resources</summary><div><a href="https://github.com/skunky-bot/www">GitHub repository</a><a href="https://brand.skunkworks.africa/">Brand system</a></div></details><details class="header-dropdown"><summary>Skunkworks</summary><div><a href="https://www.skunkworks.africa/">Skunkworks Africa</a><a href="https://store.skunkworks.africa/">Store</a><a href="https://www.skunkworksacademy.com/">Academy</a></div></details>
-        <a class="sk-button button button-primary header-cta" href="#start">Get started <span aria-hidden="true">→</span></a>
+        <a class="sk-button button button-primary header-cta" href="/sign-in/">Sign in <span aria-hidden="true">→</span></a>
       </div>
     </div>
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
       <a href="#platform">Platform</a>
       <a href="#use-cases">Use cases</a>
       <a href="#how-it-works">How it works</a>
-      <a href="#start">Get started</a>
+      <a href="/sign-in/">Sign in</a>
       <a href="https://github.com/skunky-bot/www#web-collector">Documentation ↗</a>
       <a href="https://github.com/skunky-bot/www">GitHub ↗</a>
       <a href="https://brand.skunkworks.africa/">Brand system ↗</a>
@@ -84,29 +84,24 @@
             <p>Find relevant sources, standardise local mobile numbers and prepare contact lists for your dialler.</p>
             <div class="hero-actions">
               <a class="sk-button" href="mailto:raydo@skunkworks.africa?subject=Skunky%20Demo%20Request">Book a demo</a>
-              <a class="sk-button secondary" href="#start">Preview a search</a>
+              <a class="sk-button secondary" href="#start">Find leads</a>
             </div>
           </div>
           <img class="home-avatar" src="/skunky/skunkie-motion-still-v3.webp" alt="Skunkie, the black-and-white robot skunk with blue accents." width="288" height="384">
         </div>
         <div class="start-surface" id="start">
-          <form id="scan-form" class="scan-form">
+          <form id="scan-form" class="scan-form" action="/sign-in/" data-collector-entry>
             <label class="sr-only" for="scan-query">Describe your search</label>
             <span class="prompt-sparkle" aria-hidden="true">✳</span>
-            <input id="scan-query" type="text" maxlength="160" name="query" placeholder="What would you like Skunky to find?" autocomplete="off" required>
-            <button class="sk-button button button-primary prompt-button" type="submit">Prepare search <span aria-hidden="true">→</span></button>
+            <input id="scan-query" type="text" maxlength="100" name="query" placeholder="Business type or location, e.g. solar installers in Gauteng" autocomplete="off" required>
+            <button class="sk-button button button-primary prompt-button" type="submit">Continue to sign in <span aria-hidden="true">→</span></button>
           </form>
           <fieldset class="scan-modes">
             <legend>Choose a collection mode</legend>
             <label class="mode-option"><input type="radio" name="scan-mode" value="one-time" checked><span>One-time scan</span></label>
             <label class="mode-option"><input type="radio" name="scan-mode" value="continuous"><span>Continuous collection</span></label>
-            <span class="mode-note">Configuration preview only · no live fetch or collection on this page</span>
+            <span class="mode-note" id="collection-availability" role="status">Checking online collection availability…</span>
           </fieldset>
-          <div class="prepared-result" id="prepared-result" role="status" aria-live="polite" hidden>
-            <strong>Scan configuration prepared</strong>
-            <p id="prepared-summary"></p>
-            <a href="https://github.com/skunky-bot/www#web-collector">Read how to run this in the authenticated Web Collector <span aria-hidden="true">↗</span></a>
-          </div>
         </div>
 
       </div>
@@ -147,8 +142,8 @@
       <details class="sk-accordion"><summary>How does Skunky handle South African contacts?</summary>
         <div>Skunky can normalise local mobile numbers, remove duplicates and apply a do-not-contact list before export.</div>
       </details>
-      <details class="sk-accordion"><summary>What happens when I prepare a search here?</summary>
-        <div>You can review your search terms and collection mode in this browser. To run a job, use a configured Web Collector.</div>
+      <details class="sk-accordion"><summary>How do I start a collection?</summary>
+        <div>Choose keywords and a collection mode, then sign in with your operator account. Review your settings before starting the job. The collector reports sources scanned and contacts found.</div>
       </details>
     </section>
     <section class="container home-section" id="contact">
