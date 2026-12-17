@@ -19,7 +19,8 @@
     const link = document.getElementById("continue");
     link.href = target.href;
     link.hidden = false;
-    status.textContent = "Use your Skunky operator account to review and start your collection.";
+    status.textContent = "Opening the Skunky sign-in page…";
+    location.replace(target.href);
   } catch {
     status.textContent = "Online collection is currently unavailable. Your search has not started.";
   }

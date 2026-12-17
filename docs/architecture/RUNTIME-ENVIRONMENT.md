@@ -108,3 +108,16 @@ For the API, allow the console origin in CORS and configure
 operator can create a job, view its recorded results and pause a continuous schedule.
 The current API scans up to ten registry sources per run and deduplicates contact
 values. A contact count does not establish a count of distinct businesses.
+
+### Production SA business directory
+
+The dedicated Azure Static Web App uses its Free plan and built-in Microsoft sign-in.
+Its private workspace, business data and modules require the authenticated role.
+The public site uses `SKUNKY_CONSOLE_ORIGIN` to carry search intent into the directory.
+The existing Web Collector runtime remains a separate integration.
+
+One-time lookup reads GLEIF records over HTTPS, with the most recent complete directory
+as a labelled fallback. The GitHub Actions business-directory workflow refreshes the
+shared directory daily at 04:17 UTC, including when a user's browser is closed. A
+continuous filter is saved per signed-in user in this browser. Reopening the workspace
+applies it to the latest directory. It does not trigger email delivery or outreach.

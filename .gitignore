@@ -70,3 +70,6 @@ coverage/
 !data/.gitkeep
 !data/logs/.gitkeep
 !data/output/.gitkeep
+# Daily directory export generated from GLEIF.
+/directory/companies.json
+/_directory/
