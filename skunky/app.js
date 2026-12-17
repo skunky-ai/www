@@ -63,7 +63,7 @@
       })
       .then(function (config) {
         if (!config.origin) throw new Error();
-        availability.textContent = "Sign in to review your search and start a collection.";
+        availability.textContent = "Sign in with Microsoft to search registered South African businesses.";
       })
       .catch(function () {
         availability.textContent = "Online collection is currently unavailable. You can request operator access.";

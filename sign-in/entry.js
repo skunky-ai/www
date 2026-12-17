@@ -19,7 +19,7 @@
     const link = document.getElementById("continue");
     link.href = target.href;
     link.hidden = false;
-    status.textContent = "Use your Skunky operator account to review and start your collection.";
+    status.textContent = "Continue with Microsoft to search the South African business directory.";
   } catch {
     status.textContent = "Online collection is currently unavailable. Your search has not started.";
   }

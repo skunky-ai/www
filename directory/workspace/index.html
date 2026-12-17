@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Business directory | Skunky</title><link rel="icon" href="/shared/avatar.webp">
+<link rel="stylesheet" href="/shared/tokens.css"><link rel="stylesheet" href="/shared/components.css"><link rel="stylesheet" href="/shared/workspace.css">
+<script type="module" src="/workspace/search.js"></script></head><body>
+<header><div class="wrap bar"><a class="brand" href="https://skunky.net/"><img src="/shared/avatar.webp" alt="" width="36" height="48">Skunky</a><a href="/.auth/logout?post_logout_redirect_uri=/sign-in/">Sign out</a></div></header>
+<main class="wrap"><h1>South African business directory</h1>
+<p>Search companies with a Legal Entity Identifier by registered name, city or province. Each result links to its GLEIF record.</p>
+<form id="search"><label for="query">Business search</label><div class="line"><input class="sk-input" id="query" maxlength="100" placeholder="100 local SA businesses, or Cape Town" required><button class="sk-button" id="submit" disabled type="submit">Search</button></div>
+<fieldset><legend>Collection mode</legend><label><input type="radio" name="mode" value="once" checked> One-time search</label>
+<label><input type="radio" name="mode" value="continuous"> Continuous collection</label></fieldset>
+<p class="muted">One-time searches check GLEIF now. Continuous searches use the daily directory and save this filter in this browser.</p></form>
+<div class="tools"><p id="status" role="status" aria-live="polite"></p><button id="stop" type="button" class="sk-button secondary" hidden>Stop continuous search</button></div>
+<section id="results" hidden><div class="tools"><h2>Results</h2><button id="download" type="button" class="sk-button secondary">Download CSV</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Business search results"><table><thead><tr><th>Registered business</th><th>Location</th><th>Registration number</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tools"><button id="prev" type="button" class="sk-button secondary">Previous</button><span id="page"></span><button id="next" type="button" class="sk-button secondary">Next</button></div></section></main></body></html>
