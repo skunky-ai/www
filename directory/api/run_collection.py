@@ -1,7 +1,7 @@
 import sys
 from datetime import datetime, timedelta, timezone
 
-from directory_store import SEARCH, connect, process, read_catalog
+from directory_store import RESULT, SEARCH, connect, process, read_catalog
 
 
 def main(path):
@@ -27,8 +27,6 @@ def main(path):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--check":
-        from directory_store import RESULT
-
         with connect() as client:
             for table in (SEARCH, RESULT):
                 client.records.list(table, top=1, select=[f"{table}id"])

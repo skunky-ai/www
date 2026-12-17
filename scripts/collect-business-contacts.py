@@ -15,6 +15,11 @@ CATALOG = "https://stac.overturemaps.org"
 BOUNDS = (16, -35, 33, -22)
 EMAIL = re.compile(r"[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+")
 LICENSE = "https://docs.overturemaps.org/attribution/#places"
+PROVINCES = {
+    "EC": "Eastern Cape", "FS": "Free State", "GP": "Gauteng", "KZN": "KwaZulu-Natal",
+    "LP": "Limpopo", "MP": "Mpumalanga", "NC": "Northern Cape", "NW": "North West",
+    "WC": "Western Cape",
+}
 
 
 def fetch_json(url):
@@ -66,6 +71,7 @@ def make_contact(place):
         street = (item.get("freeform") or "").strip(" ,")
         city = (item.get("locality") or "").strip(" ,")
         region = (item.get("region") or "").strip(" ,")
+        region = PROVINCES.get(region.removeprefix("ZA-"), region)
         postcode = (item.get("postcode") or "").strip(" ,")
         if item.get("country") != "ZA" or not street or street.casefold() == city.casefold():
             continue

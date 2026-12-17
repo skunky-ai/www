@@ -23,12 +23,12 @@ class DirectoryTests(unittest.TestCase):
         place = (
             "source-1", "Demo Bakery", "restaurant", ["desk@example.com"],
             ["021 555 0123", "082 123 4567"],
-            [{"freeform": "12 Sample Street", "locality": "Cape Town", "country": "ZA"}],
+            [{"freeform": "12 Sample Street", "locality": "Cape Town", "region": "ZA-WC", "country": "ZA"}],
         )
         row = contacts.make_contact(place)
         self.assertEqual(row["email"], "desk@example.com")
         self.assertEqual(row["mobile"], "+27821234567")
-        self.assertEqual(row["address"], "12 Sample Street, Cape Town, South Africa")
+        self.assertEqual(row["address"], "12 Sample Street, Cape Town, Western Cape, South Africa")
         self.assertIsNone(contacts.make_contact((*place[:4], ["021 555 0123"], place[5])))
         self.assertIsNone(contacts.make_contact((*place[:5], [{"country": "ZA", "locality": "Cape Town"}])))
 

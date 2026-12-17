@@ -91,6 +91,24 @@ async function submit(query, mode) {
   await load(search.id);
 }
 
+async function migrateWatch(searches) {
+  const response = await fetch("/.auth/me", {cache: "no-store"});
+  if (!response.ok) return;
+  const principal = (await response.json()).clientPrincipal;
+  if (!principal?.userId) return;
+  const key = `skunky-directory-watch:${principal.userId}`;
+  let draft;
+  try { draft = JSON.parse(localStorage.getItem(key)); }
+  catch { return; }
+  if (draft?.mode !== "continuous" || typeof draft.query !== "string" || !draft.query.trim()) return;
+
+  const query = draft.query.trim();
+  if (!searches.some(search => search.mode === "continuous" && search.query === query)) {
+    await submit(query, "continuous");
+  }
+  try { localStorage.removeItem(key); } catch { /* Dataverse already has this search. */ }
+}
+
 $("search").addEventListener("submit", event => {
   event.preventDefault();
   const query = $("query").value.trim();
@@ -151,8 +169,11 @@ try {
     $("query").value = pending.query;
     document.querySelector(`input[value="${pending.mode}"]`).checked = true;
     await act(() => submit(pending.query, pending.mode));
-  } else if (searches.length) {
-    await act(() => load(searches[0].id));
+  } else {
+    await act(async () => {
+      await migrateWatch(searches);
+      if (!current && searches.length) await load(searches[0].id);
+    });
   }
   setInterval(() => {
     if (current && !document.hidden && (current.status === "queued" || current.mode === "continuous" && current.enabled)) {
