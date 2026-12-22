@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/tutors.test.mjs
+      - run: node --test tests/tutors.test.mjs tests/avatar-pages.test.mjs
       - run: npm install --no-audit --no-fund --no-save --no-package-lock --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - name: Test desktop and mobile

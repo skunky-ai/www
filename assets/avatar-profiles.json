@@ -1,0 +1,262 @@
+[
+  {
+    "name": "Skunky",
+    "slug": "skunky",
+    "role": "AI literacy and digital productivity",
+    "capabilities": [
+      "Draft effective AI briefs",
+      "Verify claims against reliable sources",
+      "Protect confidential information"
+    ],
+    "integrations": [
+      "Approved AI providers",
+      "Organisation knowledge bases",
+      "Microsoft 365 productivity tools"
+    ],
+    "status": "Guided lessons available",
+    "tutor": "skunky"
+  },
+  {
+    "name": "Asterisk",
+    "slug": "asterisk",
+    "role": "Voice and networking",
+    "capabilities": [
+      "Explain SIP and VoIP",
+      "Map media and signalling paths",
+      "Guide safe diagnostics"
+    ],
+    "integrations": [
+      "Telephony platforms",
+      "Network monitoring tools",
+      "Approved SIP logs"
+    ],
+    "status": "Guided lessons available",
+    "tutor": "asterisk"
+  },
+  {
+    "name": "Zero",
+    "slug": "zero",
+    "role": "Cybersecurity and digital defence",
+    "capabilities": [
+      "Recognise phishing",
+      "Review account security",
+      "Explain safe patching"
+    ],
+    "integrations": [
+      "Security information and event management",
+      "Identity providers",
+      "Endpoint protection"
+    ],
+    "status": "Guided lessons available",
+    "tutor": "zero"
+  },
+  {
+    "name": "Xefinia",
+    "slug": "xefinia",
+    "role": "Language and communication",
+    "capabilities": [
+      "Practise professional writing",
+      "Adapt tone and audience",
+      "Review language clarity"
+    ],
+    "integrations": [
+      "Approved language models",
+      "Document editors",
+      "Translation workflows"
+    ],
+    "status": "Guided lessons available",
+    "tutor": "xefinia"
+  },
+  {
+    "name": "Patch",
+    "slug": "patch",
+    "role": "Technical support",
+    "capabilities": [
+      "Triage support issues",
+      "Suggest troubleshooting steps",
+      "Prepare support handovers"
+    ],
+    "integrations": [
+      "Service desks",
+      "Approved knowledge bases",
+      "Device management"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Scout",
+    "slug": "scout",
+    "role": "Research",
+    "capabilities": [
+      "Discover relevant external sources",
+      "Compare evidence",
+      "Organise findings for review"
+    ],
+    "integrations": [
+      "Public research sources",
+      "Approved search providers",
+      "Reference libraries"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Margin",
+    "slug": "margin",
+    "role": "Commercial analysis",
+    "capabilities": [
+      "Explore pricing and margins",
+      "Compare quotation scenarios",
+      "Summarise commercial performance"
+    ],
+    "integrations": [
+      "Approved price lists",
+      "CRM platforms",
+      "Spreadsheet and reporting tools"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Kernel",
+    "slug": "kernel",
+    "role": "Software development",
+    "capabilities": [
+      "Explain code",
+      "Support code review",
+      "Plan development workflows"
+    ],
+    "integrations": [
+      "Source-control platforms",
+      "CI/CD systems",
+      "Approved development environments"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Labby",
+    "slug": "labby",
+    "role": "Learning and labs",
+    "capabilities": [
+      "Explain technical concepts",
+      "Plan guided exercises",
+      "Review practice outcomes"
+    ],
+    "integrations": [
+      "Learning management systems",
+      "Lab environments",
+      "Training materials"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Reel",
+    "slug": "reel",
+    "role": "Video and creative",
+    "capabilities": [
+      "Develop scripts",
+      "Plan storyboards",
+      "Organise production assets"
+    ],
+    "integrations": [
+      "Approved media tools",
+      "Asset libraries",
+      "Video production workflows"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Buzz",
+    "slug": "buzz",
+    "role": "Marketing",
+    "capabilities": [
+      "Draft campaign ideas",
+      "Adapt promotional content",
+      "Review campaign performance"
+    ],
+    "integrations": [
+      "Marketing platforms",
+      "Brand libraries",
+      "Campaign reporting tools"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Forge",
+    "slug": "forge",
+    "role": "Operations",
+    "capabilities": [
+      "Organise projects",
+      "Map process steps",
+      "Prepare operational summaries"
+    ],
+    "integrations": [
+      "Project management systems",
+      "Workflow tools",
+      "Internal documentation"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Aero",
+    "slug": "aero",
+    "role": "Digital assistant",
+    "capabilities": [
+      "Help visitors find information",
+      "Navigate service offerings",
+      "Route enquiries"
+    ],
+    "integrations": [
+      "Website content",
+      "Approved service directories",
+      "Customer support tools"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Connect",
+    "slug": "connect",
+    "role": "Connectivity",
+    "capabilities": [
+      "Explain internet and voice options",
+      "Guide connectivity enquiries",
+      "Summarise service requirements"
+    ],
+    "integrations": [
+      "Service catalogues",
+      "Connectivity providers",
+      "Approved support systems"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Dash",
+    "slug": "dash",
+    "role": "Logistics",
+    "capabilities": [
+      "Track deliveries and shipments",
+      "Coordinate dispatch and delivery exceptions",
+      "Summarise route and delivery performance"
+    ],
+    "integrations": [
+      "Warehouse and transport management systems",
+      "Approved tracking APIs",
+      "Order and dispatch systems"
+    ],
+    "status": "Concept"
+  },
+  {
+    "name": "Query",
+    "slug": "query",
+    "role": "Internal data search and analysis",
+    "capabilities": [
+      "Find authorised internal documents and records",
+      "Analyse approved structured data and surface trends",
+      "Produce source-linked reports, summaries and insights"
+    ],
+    "integrations": [
+      "SharePoint and Microsoft 365",
+      "Dataverse and CRM",
+      "Approved SQL databases and data warehouses"
+    ],
+    "status": "Concept"
+  }
+]

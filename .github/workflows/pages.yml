@@ -41,6 +41,7 @@ jobs:
           # Preserve the root homepage and isolated Skunky preview.
           if [ -d skunky ]; then cp -r skunky ./_site/skunky; fi
           if [ -f skunky_landing_card.html ]; then cp skunky_landing_card.html ./_site/; fi
+          node scripts/build-avatar-pages.mjs ./_site
           test -s ./_site/index.html
           test -s ./_site/CNAME
 
