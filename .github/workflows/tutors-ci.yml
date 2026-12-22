@@ -14,11 +14,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/tutors.test.mjs
+      - run: node --test tests/tutors.test.mjs tests/avatar-pages.test.mjs
       - run: npm install --no-audit --no-fund --no-save --no-package-lock --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - name: Test desktop and mobile
         run: |
+          node scripts/build-avatar-pages.mjs .
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/tutor-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT

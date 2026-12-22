@@ -1,5 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const profiles=JSON.parse(readFileSync("assets/avatar-profiles.json","utf8"));
 const browser=await chromium.launch();
 try{
   for(const width of [320,390,768,1363]){
@@ -10,9 +12,22 @@ try{
       const e=card.querySelector(".avatar-art,.avatar-image");
       const r=e.getBoundingClientRect();return [r.width,r.height];
     }));
-    assert.equal(sizes.length,15);
+    assert.equal(sizes.length,profiles.length);
     assert(sizes.every(([w,h])=>Math.abs(w-h)<1&&Math.abs(w-sizes[0][0])<1));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Homepage horizontal overflow at "+width);
+    for(const name of ["Dash","Query"]){
+      await page.getByRole("link",{name,exact:true}).click();
+      await page.waitForURL("**/avatars/"+name.toLowerCase()+"/");
+      await page.getByRole("heading",{name,exact:true}).waitFor();
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overview horizontal overflow at "+width);
+      for(const label of ["Capabilities","Integrations","Access"]){
+        await page.getByRole("navigation",{name:name+" pages"}).getByRole("link",{name:label,exact:true}).click();
+        await page.waitForURL("**/avatars/"+name.toLowerCase()+"/"+label.toLowerCase()+"/");
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" "+label+" horizontal overflow at "+width);
+      }
+      await page.getByRole("navigation",{name:"Primary navigation"}).getByRole("link",{name:"All avatars"}).click();
+      await page.waitForURL("**/#avatars");
+    }
     await page.getByRole("link",{name:"Try tutor lessons"}).first().click();
     await page.waitForURL("**/tutors/#skunky");
     await page.locator("#learning-area").waitFor({state:"visible"});
