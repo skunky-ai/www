@@ -31,6 +31,7 @@ const baseUrl = getBaseUrl();
 export const metadata: Metadata = {
   metadataBase: baseUrl,
   applicationName: APP_NAME,
+  icons: { icon: [{ url: "https://brand.skunkworks.africa/assets/product-icons/skunky/skunky-light.png", type: "image/png", sizes: "1024x1024" }, { url: "https://brand.skunkworks.africa/assets/product-icons/skunky/skunky-dark.png", type: "image/png", sizes: "1024x1024", media: "(prefers-color-scheme: dark)" }], apple: "https://brand.skunkworks.africa/assets/product-icons/skunky/skunky-light.png" },
   title: {
     default: `${APP_NAME} | Scrape orchestration and operations`,
     template: `%s | ${APP_NAME}`,
