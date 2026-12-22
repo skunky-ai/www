@@ -60,6 +60,7 @@ jobs:
           cp directory/workspace/* _directory/workspace/
           cp skunky/tokens.css skunky/components.css directory/workspace.css _directory/shared/
           cp skunky/skunkie-motion-still-v3.webp _directory/shared/avatar.webp
+          cp directory/shared/skunky-light.png directory/shared/skunky-dark.png _directory/shared/
           cp directory/api/{function_app.py,directory_store.py,host.json,requirements.txt} _directory_api/
           python scripts/collect-business-contacts.py _directory_api/contacts.json.gz
       - name: Deploy collected directory
