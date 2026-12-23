@@ -91,3 +91,33 @@ Next.js `frontend/next.config.ts` uses `output: "standalone"`; this is a server 
 - [ ] Record staging smoke-test results and operational owners.
 
 Related: [www #1](https://github.com/skunky-bot/www/issues/1), [www #5](https://github.com/skunky-bot/www/issues/5), [www #8](https://github.com/skunky-bot/www/issues/8), [api #4](https://github.com/skunky-bot/api/issues/4).
+
+
+### Public operator sign-in
+
+The public site links to `/sign-in/`. Its Pages build reads the repository variable
+`SKUNKY_CONSOLE_ORIGIN` (the verified HTTPS origin of the Next.js console). Leave it
+unset until the console, API, database, worker and approved source registry are ready.
+Re-run the Pages deployment after changing the variable. The public page then links
+to the console's `/sign-in` route. The search and mode travel in the URL fragment.
+Only the console accepts credentials and posts authenticated jobs to the configured API.
+A continuous collection starts when the operator submits the schedule in the console.
+
+For the API, allow the console origin in CORS and configure
+`NEXT_PUBLIC_SKUNKY_API_BASE_URL` on the console before building. Verify that an
+operator can create a job, view its recorded results and pause a continuous schedule.
+The current API scans up to ten registry sources per run and deduplicates contact
+values. A contact count does not establish a count of distinct businesses.
+
+### Production SA business directory
+
+The dedicated Azure Static Web App uses its Free plan and built-in Microsoft sign-in.
+Its private workspace, business data and modules require the authenticated role.
+The public site uses `SKUNKY_CONSOLE_ORIGIN` to carry search intent into the directory.
+The existing Web Collector runtime remains a separate integration.
+
+One-time lookup reads GLEIF records over HTTPS, with the most recent complete directory
+as a labelled fallback. The GitHub Actions business-directory workflow refreshes the
+shared directory daily at 04:17 UTC, including when a user's browser is closed. A
+continuous filter is saved per signed-in user in this browser. Reopening the workspace
+applies it to the latest directory. It does not trigger email delivery or outreach.

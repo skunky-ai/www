@@ -1,0 +1,19 @@
+{
+  "platform": { "apiRuntime": "python:3.11" },
+  "routes": [
+    { "route": "/sign-in", "rewrite": "/sign-in/index.html" },
+    { "route": "/sign-in/*", "allowedRoles": ["anonymous"] },
+    { "route": "/shared/*", "allowedRoles": ["anonymous"] },
+    { "route": "/.auth/*", "allowedRoles": ["anonymous"] },
+    { "route": "/api/directory/*", "allowedRoles": ["skunky-operator"] },
+    { "route": "/", "redirect": "/sign-in/" },
+    { "route": "/*", "allowedRoles": ["authenticated"], "headers": {"Cache-Control":"private, no-store"} }
+  ],
+  "mimeTypes": { ".mjs": "text/javascript" },
+  "globalHeaders": {
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+  }
+}

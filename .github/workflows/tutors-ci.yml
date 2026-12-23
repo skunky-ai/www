@@ -1,0 +1,27 @@
+name: Tutor preview CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lesson-and-browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/tutors.test.mjs tests/avatar-pages.test.mjs
+      - run: npm install --no-audit --no-fund --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test desktop and mobile
+        run: |
+          node scripts/build-avatar-pages.mjs .
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/tutor-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for i in {1..15}; do curl --silent --fail http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          node tests/tutors-browser.mjs

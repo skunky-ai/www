@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Business directory | Skunky</title><link rel="icon" type="image/png" sizes="1024x1024" href="/shared/skunky-light.png"><link rel="icon" type="image/png" sizes="1024x1024" href="/shared/skunky-dark.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="/shared/skunky-light.png">
+<link rel="stylesheet" href="/shared/tokens.css"><link rel="stylesheet" href="/shared/components.css"><link rel="stylesheet" href="/shared/workspace.css">
+<script type="module" src="/workspace/search.js"></script></head><body>
+<header><div class="wrap bar"><a class="brand" href="https://skunky.net/"><img src="/shared/avatar.webp" alt="" width="36" height="48">Skunky</a><a href="/.auth/logout?post_logout_redirect_uri=/sign-in/">Sign out</a></div></header>
+<main class="wrap"><h1>South African business directory</h1>
+<p>Search for South African businesses with a published email, mobile number and address.</p>
+<form id="search"><label for="query">Business search</label><div class="line"><input class="sk-input" id="query" maxlength="100" placeholder="100 businesses in Cape Town" required><button class="sk-button" id="submit" disabled type="submit">Search</button></div>
+<fieldset><legend>Collection mode</legend><label><input type="radio" name="mode" value="once" checked> One-time search</label>
+<label><input type="radio" name="mode" value="continuous"> Continuous collection</label></fieldset>
+<p class="muted">Request up to 500 results for a one-time search or 50,000 for continuous collection. Continuous searches run daily and save results to Dataverse even when this page is closed.</p></form>
+<label for="history">Saved searches</label>
+<select class="sk-input" id="history" disabled><option value="">Select a saved search</option></select>
+<div class="tools"><p id="status" role="status" aria-live="polite"></p><button id="stop" type="button" class="sk-button secondary" hidden>Stop continuous search</button></div>
+<section id="results" hidden><div class="tools"><h2>Results</h2><button id="download" type="button" class="sk-button secondary">Download CSV</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Business search results"><table><thead><tr><th>Business name</th><th>Email</th><th>Mobile number</th><th>Address</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Business contact data from <a href="https://docs.overturemaps.org/attribution/#places">Overture Maps Foundation and its contributors</a>.</p>
+<div class="tools"><button id="prev" type="button" class="sk-button secondary">Previous</button><span id="page"></span><button id="next" type="button" class="sk-button secondary">Next</button></div></section></main></body></html>

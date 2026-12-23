@@ -8,7 +8,7 @@ This directory is an **isolated design preview**. It does **not** change the exi
 - Semantic light/dark tokens: https://brand.skunkworks.africa/tokens.css
 - Shared group palette: https://brand.skunkworks.africa/tokens.json
 - Navigation, focus, motion and responsive patterns: https://brand.skunkworks.africa/navigation/
-- Product mascot: a hand-authored scalable SVG interpretation of the supplied Skunky reference. The original user-provided raster can replace this asset after an approved asset-import workflow.
+- Product mascot: the Academy portal’s [static Skunkie portrait](https://portal.skunkworksacademy.com/assets/skunkie/skunkie-motion-still-v3.webp), served locally as `skunkie-motion-still-v3.webp`.
 
 ## Responsive behavior
 

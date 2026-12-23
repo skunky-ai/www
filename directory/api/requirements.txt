@@ -1,0 +1,2 @@
+azure-functions==1.26.0
+PowerPlatform-Dataverse-Client==1.2.0

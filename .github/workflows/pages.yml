@@ -25,10 +25,15 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Prepare site
+        env:
+          SKUNKY_CONSOLE_ORIGIN: ${{ vars.SKUNKY_CONSOLE_ORIGIN }}
         run: |
           set -euo pipefail
           mkdir -p ./_site
           cp index.html CNAME sitemap.xml robots.txt ./_site/
+          cp -r sign-in ./_site/
+          cp -r tutors ./_site/
+          node scripts/configure-console.mjs ./_site/sign-in/console.json
           touch ./_site/.nojekyll
           if [ -f favicon.ico ]; then cp favicon.ico ./_site/; fi
           if [ -d assets ]; then cp -r assets ./_site/assets; fi
@@ -36,6 +41,7 @@ jobs:
           # Preserve the root homepage and isolated Skunky preview.
           if [ -d skunky ]; then cp -r skunky ./_site/skunky; fi
           if [ -f skunky_landing_card.html ]; then cp skunky_landing_card.html ./_site/; fi
+          node scripts/build-avatar-pages.mjs ./_site
           test -s ./_site/index.html
           test -s ./_site/CNAME
 
